@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="220" viewBox="0 0 160 220" role="img">
+  <defs>
+    <linearGradient id="tileFace" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="0.58" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#f1e5cf"/>
+    </linearGradient>
+    <filter id="shadow" x="-15%" y="-12%" width="130%" height="130%">
+      <feDropShadow dx="0" dy="8" stdDeviation="5" flood-color="#475569" flood-opacity="0.22"/>
+    </filter>
+  </defs>
+  <rect x="12" y="8" width="136" height="196" rx="15" fill="#d7c2a0" filter="url(#shadow)"/>
+  <rect x="16" y="10" width="128" height="186" rx="13" fill="url(#tileFace)" stroke="#d7c2a0" stroke-width="3"/>
+  <rect x="26" y="22" width="108" height="150" rx="11" fill="#fffdf8" stroke="#eadfc9" stroke-width="2"/>
+  <style>
+    text { font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", Arial, sans-serif; text-anchor: middle; dominant-baseline: middle; }
+    .rank { font-size: 72px; font-weight: 800; }
+    .suit { font-size: 42px; font-weight: 800; }
+    .honor { font-size: 78px; font-weight: 900; }
+    .code { font-size: 16px; font-weight: 700; fill: #8a6d3b; letter-spacing: 1px; }
+  </style>
+  <text x="80" y="94" class="rank" fill="#b42318">7</text>
+  <text x="80" y="151" class="suit" fill="#b42318">&#33836;</text>
+  <text x="80" y="184" class="code">7M</text>
+</svg>

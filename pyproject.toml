@@ -1,0 +1,18 @@
+[project]
+name = "taiwan-mahjong-endgame-trainer"
+version = "0.1.0"
+description = "A Streamlit trainer for Taiwanese 16-tile mahjong endgame discard decisions."
+requires-python = ">=3.11"
+dependencies = [
+    "streamlit>=1.36",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+]
+
+[tool.pytest.ini_options]
+addopts = "-p no:cacheprovider"
+pythonpath = ["."]
+testpaths = ["tests"]
