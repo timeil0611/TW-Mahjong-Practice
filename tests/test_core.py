@@ -38,6 +38,15 @@ def test_generators_return_valid_17_tile_hands() -> None:
         assert max(hand_counts) <= 4
 
 
+def test_d1_d2_best_discards_are_not_honors() -> None:
+    for difficulty in (1, 2):
+        for seed in range(10):
+            hand = generate_problem(difficulty, seed=seed)
+            best = find_optimal_discards(hand)
+            assert best
+            assert all(evaluation.discard_tile < 27 for evaluation in best)
+
+
 def test_d2_contains_compound_taatsu_motif() -> None:
     hand = generate_problem(2, seed=2)
     motifs = [

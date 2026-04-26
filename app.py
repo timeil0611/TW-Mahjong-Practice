@@ -20,6 +20,12 @@ from mahjong_core.trainer import evaluate_discard, find_optimal_discards
 TILE_IMAGE_DIR = Path(__file__).resolve().parent / "assets" / "tiles"
 TILE_COLUMNS = 12
 TILE_IMAGE_WIDTH = 80
+OUT_GROUPS = [
+    ("萬", range(0, 9)),
+    ("筒", range(9, 18)),
+    ("條", range(18, 27)),
+    ("字", range(27, 34)),
+]
 
 
 def _format_shanten(value: int) -> str:
@@ -38,6 +44,41 @@ def _format_outs(evaluation) -> str:
         for out in evaluation.outs.tiles
     ]
     return "\n".join(f"- {part}" for part in parts)
+
+
+def _group_outs(evaluation) -> list[tuple[str, list[str]]]:
+    outs_by_tile = {out.tile: out for out in evaluation.outs.tiles}
+    groups: list[tuple[str, list[str]]] = []
+    for group_name, tile_range in OUT_GROUPS:
+        items: list[str] = []
+        for tile in tile_range:
+            out = outs_by_tile.get(tile)
+            if out is None:
+                continue
+            items.append(f"{tile_unicode(out.tile)} {tile_label(out.tile)} x{out.remaining} → {_format_shanten(out.next_shanten)}")
+        groups.append((group_name, items))
+    return groups
+
+
+def _render_grouped_outs(evaluation) -> None:
+    if not evaluation.outs.tiles:
+        st.caption("沒有能降低向聽數的有效進張。")
+        return
+
+    columns = st.columns(4, gap="medium")
+    for column, (group_name, items) in zip(columns, _group_outs(evaluation)):
+        with column:
+            st.markdown(f"**{group_name}**")
+            if items:
+                st.markdown("<br>".join(items), unsafe_allow_html=True)
+            else:
+                st.caption("無")
+
+
+def _format_tile_list(tiles: list[int]) -> str:
+    if not tiles:
+        return "無"
+    return "、".join(f"{tile_unicode(tile)} {tile_label(tile)}" for tile in tiles)
 
 
 def _tile_image_path(tile: int) -> Path:
@@ -68,7 +109,7 @@ def _current_seed(seed_text: str) -> int | None:
 
 
 def main() -> None:
-    st.set_page_config(page_title="台灣 16 張麻將殘局練習器", layout="wide")
+    st.set_page_config(page_title="麻將殘局練習器", layout="wide")
     st.markdown(
         """
         <style>
@@ -165,22 +206,23 @@ def main() -> None:
     col3.metric("總進張數", evaluation.total_outs)
 
     st.markdown("**有效進張牌清單**")
-    st.markdown(_format_outs(evaluation))
+    _render_grouped_outs(evaluation)
 
     if st.button("答案揭曉", type="primary"):
         st.session_state.revealed = True
 
     if st.session_state.get("revealed"):
         best = find_optimal_discards(hand17, external_visible=external_visible)
-        best_labels = "、".join(f"{tile_unicode(item.discard_tile)} {tile_label(item.discard_tile)}" for item in best)
+        best_tiles = [item.discard_tile for item in best]
         best_shanten = best[0].shanten if best else evaluation.shanten
         best_outs = best[0].total_outs if best else 0
 
         st.subheader("答案對比")
-        col1, col2, col3 = st.columns(3)
-        col1.metric("理論最佳捨牌", best_labels or "無")
+        col1, col2 = st.columns(2)
         col2.metric("最佳向聽 / 進張", f"{_format_shanten(best_shanten)} / {best_outs}")
-        col3.metric("決策誤差評分", f"{(evaluation.score or 0):.2%}")
+        col1.metric("決策誤差評分", f"{(evaluation.score or 0):.2%}")
+        st.markdown("**理論最佳捨牌**")
+        st.info(_format_tile_list(best_tiles))
 
         if evaluation.shanten > best_shanten:
             st.error(f"這手牌的最佳路線可到 {_format_shanten(best_shanten)}，目前選擇落後。")
